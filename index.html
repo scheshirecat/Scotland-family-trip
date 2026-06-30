@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scotland">
+<meta name="theme-color" content="#163a2b">
+<title>Scotland Family Adventure</title>
+<style>
+  :root{
+    --bg:#ece5d6; --card:#fffdf7; --ink:#1f2c25; --muted:#6f6a60;
+    --green:#163a2b; --green2:#27634a; --heather:#79599b; --heather-d:#5f4283;
+    --loch:#2f6a86; --line:#d8cfba; --gold:#9c6f12;
+    --amber-bg:#fbf0d4; --amber-ink:#855713; --amber-bd:#e6c074;
+    --opt:#8a8478;
+    --shadow:0 1px 2px rgba(31,44,37,.06),0 6px 16px rgba(31,44,37,.07);
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;
+    box-shadow:0 0 40px rgba(0,0,0,.06)}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:30;background:linear-gradient(160deg,#1c4633,#142e22);
+    color:#f4efe2;padding:calc(env(safe-area-inset-top) + 16px) 18px 0;overflow:hidden}
+  .brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .brand h1{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.1;margin:0;letter-spacing:.2px}
+  .brand .meta{font-size:11px;color:#bcd6c6;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .route{font-size:12px;color:#a9c8b6;margin:3px 0 10px;letter-spacing:.3px}
+  .ridge{display:block;width:calc(100% + 40px);margin:0 -20px -1px}
+  /* ---------- day strip ---------- */
+  .days{position:sticky;top:0;z-index:20;background:var(--bg);
+    display:flex;gap:7px;overflow-x:auto;padding:11px 14px;scrollbar-width:none;
+    border-bottom:1px solid var(--line)}
+  .days::-webkit-scrollbar{display:none}
+  .pill{flex:0 0 auto;border:1px solid #cfc6b1;background:var(--card);color:var(--ink);
+    border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:50px;transition:.15s}
+  .pill small{font-weight:500;font-size:10px;color:var(--muted);letter-spacing:.2px}
+  .pill[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .pill[aria-selected="true"] small{color:#bcd6c6}
+  .pill.info[aria-selected="true"]{background:var(--heather-d);border-color:var(--heather-d)}
+  .pill.info[aria-selected="true"] small{color:#e4d7f0}
+
+  main{padding:16px 16px 40px}
+  .fade{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- day head ---------- */
+  .dhead{margin:2px 0 12px}
+  .dhead .kick{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--heather-d);font-weight:600}
+  .dhead h2{font-family:var(--serif);font-size:24px;margin:3px 0 2px;font-weight:700;line-height:1.1}
+  .dhead .sub{font-size:12.5px;color:var(--muted)}
+  .dhead .sub b{color:var(--green2);font-weight:600}
+
+  .intro{background:#e7efe8;border:1px solid #cfe0d4;border-radius:13px;padding:11px 13px;
+    font-size:13px;color:#33493c;margin-bottom:16px}
+
+  /* ---------- plan toggle ---------- */
+  .seg{display:flex;background:#e3dccb;border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--ink);font-family:var(--sans);
+    font-size:13px;font-weight:600;padding:9px 6px;border-radius:9px;cursor:pointer;line-height:1.2;transition:.15s}
+  .seg button[aria-pressed="true"]{background:var(--heather);color:#fff;box-shadow:var(--shadow)}
+  .blurb{font-size:12.5px;color:var(--muted);font-style:italic;margin:0 2px 14px;padding-left:2px}
+
+  /* ---------- timeline ---------- */
+  .tl{position:relative;margin:0;padding:0;list-style:none}
+  .stop{position:relative;padding:0 0 14px 46px}
+  .stop::before{content:"";position:absolute;left:18px;top:6px;bottom:-8px;width:2px;background:var(--line)}
+  .stop:last-child::before{display:none}
+  .node{position:absolute;left:3px;top:0;width:33px;height:33px;border-radius:50%;
+    background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:16px;z-index:1}
+  .card{background:var(--card);border:1px solid #ece3cf;border-radius:14px;padding:11px 13px;box-shadow:var(--shadow)}
+  .card .time{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--green2);
+    letter-spacing:.4px;display:inline-block;background:#e8f0e8;border-radius:6px;padding:1px 7px;margin-bottom:5px}
+  .card h3{margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.25}
+  .card p{margin:0;font-size:13px;color:#494339;line-height:1.5}
+  /* alert */
+  .stop.alert .node{border-color:var(--amber-bd);background:var(--amber-bg)}
+  .card.alert{border-color:var(--amber-bd);background:var(--amber-bg)}
+  .card.alert .time{background:#f4e3bb;color:var(--amber-ink)}
+  .card.alert p{color:#6e4d14}
+  /* optional */
+  .card.opt{background:#f7f4ec;border-style:dashed;border-color:#d8cfba}
+  .tag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--opt);border:1px solid #d3cab4;border-radius:5px;padding:0 5px;margin-bottom:5px;margin-left:6px;vertical-align:middle}
+
+  /* ---------- tips ---------- */
+  details.tip{background:#f3efe3;border:1px solid #e2d9c4;border-radius:12px;margin-top:9px;overflow:hidden}
+  details.tip summary{cursor:pointer;list-style:none;padding:10px 13px;font-size:12.5px;font-weight:600;
+    color:var(--gold);display:flex;align-items:center;gap:8px}
+  details.tip summary::-webkit-details-marker{display:none}
+  details.tip summary .chev{margin-left:auto;transition:.2s;color:var(--muted)}
+  details.tip[open] summary .chev{transform:rotate(90deg)}
+  details.tip .body{padding:0 13px 12px;font-size:12.5px;color:#544e43;line-height:1.55}
+  .tips-h{font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--muted);margin:22px 0 2px}
+
+  /* ---------- essentials ---------- */
+  .sec{margin-bottom:22px}
+  .sec > h3{font-family:var(--serif);font-size:18px;margin:0 0 10px;color:var(--green);
+    display:flex;align-items:center;gap:8px}
+  .panel{background:var(--card);border:1px solid #ece3cf;border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .row{padding:11px 13px;border-bottom:1px solid #f0ead9}
+  .row:last-child{border-bottom:0}
+  .row .k{font-weight:700;font-size:13.5px}
+  .row .v{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border-bottom:1px solid #f0ead9}
+  .chk:last-child{border-bottom:0}
+  .box{flex:0 0 auto;width:18px;height:18px;border-radius:6px;border:2px solid #c9bfa6;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+  .chk.on .box{background:var(--green2);border-color:var(--green2)}
+  .chk .k{font-weight:650;font-size:13.5px}
+  .chk .v{font-size:12px;color:var(--muted);margin-top:1px}
+  table.day{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.day th,table.day td{text-align:left;padding:9px 13px;border-bottom:1px solid #f0ead9}
+  table.day th{font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  table.day td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--green2);font-weight:600;white-space:nowrap}
+  table.day tr:last-child td{border-bottom:0}
+  .sun{color:var(--gold)} .moon{color:var(--loch)}
+  .foot{text-align:center;font-family:var(--serif);font-style:italic;color:var(--muted);
+    font-size:13px;padding:8px 20px 10px;line-height:1.5}
+
+  a{color:var(--loch)}
+  :focus-visible{outline:2px solid var(--heather);outline-offset:2px;border-radius:6px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Scotland Family<br>Adventure</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="route" id="route"></div>
+    <svg class="ridge" viewBox="0 0 480 46" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,46 L0,30 L60,14 L120,28 L175,8 L230,26 L300,10 L360,30 L420,16 L480,30 L480,46 Z" fill="#19402f"/>
+      <path d="M0,46 L0,38 L70,26 L140,38 L210,22 L280,38 L350,26 L420,38 L480,28 L480,46 Z" fill="#0f2b1f" opacity=".85"/>
+    </svg>
+  </header>
+
+  <nav class="days" id="dayStrip" role="tablist" aria-label="Days"></nav>
+  <main id="view"></main>
+  <div class="foot">From the Caledonian Sleeper to the Edinburgh skies — five days of Scotland at its finest.</div>
+</div>
+
+<script id="trip" type="application/json">{"trip": {"title": "Scotland Family Adventure", "route": "Inverness · Skye · Glencoe · Edinburgh", "dates": "9–14 August 2026", "party": "2 adults + 1 child (12)"}, "days": [{"label": "Day 1", "dow": "Mon", "date": "10 Aug", "tab": "Mon 10", "title": "Inverness → Skye", "miles": "~190 mi", "route": "Culloden · Loch Ness · Glenmoriston · Kintail · Eilean Donan", "intro": "The Caledonian Sleeper arrives Inverness 08:45. Short taxi (~15 mins) to Inverness Airport for the hire car, quick coffee, then west. A long, scenic day with a hard stop: dinner at Sconser closes at 20:00.", "stops": [{"t": "08:45", "title": "Arrive Inverness Station", "note": "Off the Caledonian Sleeper. Collect bags and take a short taxi to Inverness Airport (~15 mins, ~£15) to pick up the car."}, {"t": "09:00", "title": "Pick up Hertz hire car", "note": "Inverness Airport. Grab a coffee, then head south on the B9006 toward Culloden (~10 mins)."}, {"t": "09:40", "title": "Culloden Battlefield", "note": "Site of the last pitched battle on British soil (1746). The free outdoor walk is deeply moving — clan grave markers, flags, atmosphere. ~45–50 mins."}, {"t": "10:55", "title": "River Ness walk", "note": "A short stroll along the river — the Ness Islands footbridges make a lovely, easy loop. ~25 mins to shake off the train."}, {"t": "11:30", "title": "Lunch · Bad Girl Bakery", "note": "The award-winning café in the Victorian Market food hall (open daily; the Muir of Ord café is Thu–Sat only). Breakfast, lunch and the famous cakes."}, {"t": "12:50", "title": "Drumnadrochit gift shops", "note": "Browse the village's Loch Ness gift shops and monster-themed stops. ~30 mins."}, {"t": "13:25", "title": "Urquhart Castle", "note": "Dramatic ruins right on Loch Ness — tower, visitor centre and lochside views. ~1 hr. Pre-book a timed slot for August."}, {"t": "14:55", "title": "Dundreggan Rewilding Centre + Oak Path", "note": "The world's first rewilding centre — free entry and parking, cashless. Easy Oak Path loop ~45 mins; pond-dipping and a play area for kids; café An Nead for a bite."}, {"t": "16:30", "title": "Cluanie Dam & loch waterfall", "note": "Quick photo stops at the dam at the head of Loch Cluanie and the roadside cascade. Big, empty Highland views."}, {"t": "17:15", "title": "Ratagan Pass (Mam Ratagan)", "note": "Turn off at Shiel Bridge and climb the steep single-track pass for the classic view over the Five Sisters and Loch Duich. ~35 mins round trip. 📸"}, {"t": "18:05", "title": "Eilean Donan Castle", "note": "The most photographed castle in Scotland — a causeway photo stop at this hour (interior closes late afternoon). ~30 mins. 📸"}, {"t": "18:45", "title": "Carr Brae viewpoint", "note": "Up the minor road above Dornie for the finest elevated angle back over Eilean Donan and Loch Duich. Quick photo stop. 📸"}, {"t": "~19:50", "title": "Arrive Sconser Lodge Hotel", "note": "⚠ Dinner kitchen closes at 20:00 and you're arriving close to the wire — call the lodge that morning (01478 650333) with your ETA. Family suite, sea views to Raasay."}], "tips": ["Timing: the western photo stops (Cluanie, Mam Ratagan, Eilean Donan, Carr Brae) are deliberately quick — keep them brief. If you fall behind, drop Carr Brae first and treat Eilean Donan as a 10-minute causeway photo. Single-track sections can be slow behind campervans — use the passing places."]}, {"label": "Day 2", "dow": "Tue", "date": "11 Aug", "tab": "Tue 11", "title": "Skye · Trotternish loop", "miles": "return to Sconser", "route": "Quiraing · Fairy Glen · Staffin · Kilt Rock · Lealt · Old Man of Storr", "intro": "Two ways to run today's loop (you're back at Sconser tonight, so no check-out either way). Plan A does the Quiraing first to beat the crowds; Plan B reverses it and finishes at the Quiraing in late afternoon, once the car park empties. Plan B is the safer bet for parking — and with sunset ~21:17 there's loads of light for a late hike.", "plans": {"A": {"label": "Quiraing first", "blurb": "Up early to beat the crowds, then work south.", "stops": [{"t": "07:30", "title": "Breakfast at Sconser Lodge", "note": "Fuel up before a big day. Ask the night before to start by 7:30 — an early start really helps with Quiraing parking. No check-out; you're back tonight."}, {"t": "08:15", "title": "Drive to the Quiraing", "note": "~55 mins north via Portree, then the A855 and the single-track Staffin–Uig road up to the car park."}, {"t": "09:10", "title": "Quiraing trail", "note": "The most otherworldly landscape in Britain — a ~4.7-mile circular ridge walk; allow ~2.5 hrs. Narrow, exposed and often muddy, so proper footwear. Shorter out-and-back to the Prison/Needle (~1 hr) if needed. 📸"}, {"t": "11:55", "title": "Fairy Glen", "note": "A whimsical miniature landscape of grassy cones and ponds beneath the Castle Ewen rock — magical for kids. ~35 mins. Please leave the stone spirals be."}, {"t": "12:50", "title": "Lunch · The Hungry Gull, Staffin", "note": "Open Tue–Sat, and today's a Tuesday, so you're set — a cracking little café/takeaway. Backup: Columba 1400 (open Mon–Fri), just off the A855. ~1 hr."}, {"t": "13:55", "title": "An Corran Beach", "note": "~30 mins on the beach. At low tide, look for the 165-million-year-old dinosaur footprints in the flat rock shelf — a real hit with kids."}, {"t": "14:35", "title": "Kilt Rock & Mealt Falls", "note": "A 90m sea cliff banded like a kilt, with the Mealt waterfall plunging into the sea beside it. Roadside platform. ~20 mins. 📸"}, {"t": "15:00", "title": "Lealt Falls + trail", "note": "Upper viewpoint over the gorge, then the steep path down toward the old diatomite workings. ~45 mins — take care on the descent."}, {"t": "16:00", "title": "Old Man of Storr trail", "note": "The iconic 50m basalt pinnacle. ~2.5 miles with a steep climb; allow ~2 hrs return. Spectacular views over the Sound of Raasay. Paid car park (~£4, card). 📸"}, {"t": "~18:35", "title": "Arrive Sconser Lodge", "note": "A big day done — freshen up before dinner (kitchen until 20:00). Tonight is a good night for Scorrybreac in Portree (20-min drive) or dinner at the lodge."}]}, "B": {"label": "Quiraing last", "blurb": "Work north and finish at the Quiraing for easier parking.", "stops": [{"t": "07:30", "title": "Breakfast at Sconser Lodge", "note": "Same fuel-up; no check-out, you're back tonight. Then head north to start at the Old Man of Storr while it's quiet."}, {"t": "08:15", "title": "Drive to the Old Man of Storr", "note": "~30 mins north via Portree on the A87/A855."}, {"t": "08:45", "title": "Old Man of Storr trail", "note": "Start here while the car park's quiet (it fills through the morning too). ~2.5 miles, steep climb; allow ~2 hrs. Paid car park (~£4, card). 📸"}, {"t": "11:00", "title": "Lealt Falls + trail", "note": "Upper viewpoint, then the steep path down toward the old diatomite workings. ~45 mins."}, {"t": "11:50", "title": "Kilt Rock & Mealt Falls", "note": "The kilt-banded sea cliff with the Mealt waterfall plunging into the sea. ~20 mins. 📸"}, {"t": "12:20", "title": "An Corran Beach", "note": "~30 mins on the beach; at low tide look for the dinosaur footprints in the rock shelf."}, {"t": "12:55", "title": "Lunch · The Hungry Gull, Staffin", "note": "Open Tue–Sat, so you're set for Tuesday; Columba 1400 (open Mon–Fri) is the backup. ~1 hr."}, {"t": "13:55", "title": "Fairy Glen", "note": "The whimsical mini-landscape of grassy cones and the Castle Ewen rock. ~35 mins. Please leave the stone spirals be."}, {"t": "14:50", "title": "Drive up to the Quiraing", "note": "~12 mins back up to the Quiraing car park."}, {"t": "15:05", "title": "Quiraing trail (the finale)", "note": "By mid-afternoon the morning crowds have thinned, so a parking spot is far more likely. The classic ~4.7-mile circular ridge walk; ~2.5 hrs. Shorter Prison/Needle out-and-back (~1 hr) if you're flagging. Sunset ~21:17, so loads of light. 📸"}, {"t": "~18:25", "title": "Arrive Sconser Lodge", "note": "Back in good time for dinner (kitchen until 20:00). Scorrybreac in Portree or dinner at the lodge."}]}}, "tips": ["Plan B trade-off: you tackle the big Quiraing hike at the end of a full day rather than fresh, so keep the shorter Prison/Needle out-and-back in your back pocket. And still get to the Old Man of Storr promptly — its car park fills through the morning too.", "Dinosaur footprints at An Corran are best at low tide — check Staffin tide times at tidetimes.co.uk and slot the beach around it."]}, {"label": "Day 3", "dow": "Wed", "date": "12 Aug", "tab": "Wed 12", "title": "Skye → Glencoe", "miles": "~140 mi + ferry", "route": "Fairy Pools · Ferry · Glenfinnan · Fort William · Glencoe", "intro": "Check out with bags in the car. Fairy Pools first, then the Armadale ferry to Mallaig, east to the Glenfinnan steam-train viaduct, and south through Glencoe to the Kingshouse. ⚠ Ferry check-in closes 13:15.", "stops": [{"t": "07:30", "title": "Breakfast & check out", "note": "Bags in the car — you're leaving Skye today. Early breakfast, then drive south past Sligachan toward Glen Brittle."}, {"t": "08:20", "title": "Drive to the Fairy Pools", "note": "~40 mins via the A87, then the B8009 and the single-track Glenbrittle road."}, {"t": "09:00", "title": "Fairy Pools, Glen Brittle", "note": "Impossibly turquoise pools and falls beneath the Black Cuillin. ~2.4 miles, moderate; ~1.5 hrs. Go early — the car park (~£8, card) fills fast. Waterproof shoes; you can paddle. 📸"}, {"t": "11:00", "title": "Lunch at Café Cùil", "note": "A red-roofed barn at Satran, ~5 mins from the Fairy Pools and right on your way — open Wed–Sun from 10am, so you're good for Wednesday. Walk-ins only (more seats for 2026). Backup: Sligachan Hotel. ~50 mins."}, {"t": "11:50", "title": "Drive to Armadale", "note": "~1 hr south via Broadford, then the A851 down Sleat. ⚠ Ferry check-in closes 13:15 — aim to be at the terminal by 13:10."}, {"t": "12:45", "title": "Arrive Armadale terminal", "note": "Check in. Have your CalMac QR code ready. Time for a coffee before boarding."}, {"t": "13:35", "title": "Ferry · Armadale → Mallaig", "note": "30-minute crossing — the scenic way off Skye. Arrives Mallaig 14:05."}, {"t": "14:05", "title": "Drive to Glenfinnan", "note": "~35 mins east on the A830 (the Road to the Isles), past Loch Eilt. You're chasing the same steam train that just left Mallaig, so don't dawdle."}, {"t": "~14:45", "title": "Glenfinnan Viaduct — the steam train!", "note": "📸 Aim for the eastbound crossing ~15:00–15:15 (the Jacobite returning to Fort William — it crosses towards you, best for photos). Park and walk ~10–15 mins up to the hillside viewpoint. See the parking note below. Confirm the time on westcoastrailways.co.uk the day before."}, {"t": "~15:20", "title": "Glenfinnan Monument", "note": "(Maybe) After the train, wander to the monument on Loch Shiel where Bonnie Prince Charlie raised his standard in 1745, plus the NTS visitor centre. ~30–45 mins."}, {"t": "~16:30", "title": "Neptune's Staircase, Banavie", "note": "(Maybe) Just before Fort William — a flight of 8 canal locks on the Caledonian Canal, fun to watch if a boat is climbing through. ~15 mins."}, {"t": "~17:35", "title": "Three Sisters of Glencoe", "note": "📸 Pull over at the valley viewpoint — the Three Sisters and surrounding peaks are magnificent. ~20 mins."}, {"t": "~18:00", "title": "Arrive Kingshouse Hotel", "note": "Check in, drop bags. Friendly resident red deer in the car park. Book a dinner table on arrival — it gets busy."}, {"t": "~18:45", "title": "Dinner at the Kingshouse", "note": "By the fire, with big Glencoe mountain views. Last food orders ~8pm, so eat before any evening drive."}, {"t": "~19:45", "title": "Glen Etive evening drive", "note": "(Maybe) August light lasts to ~21:00. The single-track Glen Etive road turns off 2 mins from the hotel — red deer, waterfalls, river pools and the Skyfall spot. ~1–1.5 hrs round trip, or just relax by the fire."}], "tips": ["Glenfinnan parking: two car parks sit side by side on the A830 (SatNav PH37 4LT; w3w ///avid.prevents.blotting), brown-signed. The NTS visitor-centre car park has ~55 spaces, ~£4–5 (free for NTS members), cash or card, with café/toilets/shop; the community car park next door (~£5) is where the viaduct trail starts. ~10–15 min uphill walk to the upper viewpoint. Roadside/verge/passing-place parking is illegal and dangerous — there's no safe stop on the A830 itself. If both are full (likely at ~14:45 in August), park at Glenfinnan Station and take the 2.4km hillside path, or settle for the distant car-park view. Since you land at Mallaig at 14:05 you can't arrive early — treat the viewpoint shot as a bonus, not a banker.", "If the Fairy Pools car park is full or chaotic, don't circle — drive on to Sleat and do the Point of Sleat walk from Aird of Sleat instead (~13 mins from Armadale): a quieter ~5-mile coastal hike to a white-sand beach and lighthouse. Be walking by ~09:30 to make the 13:35 sailing.", "Corran Ferry: it runs west to Ardgour (the opposite side from Glencoe), so it's not on your route — and the main vehicle ferry has been patchy since early 2026. Just take the A82 south from Fort William through Glencoe."]}, {"label": "Day 4", "dow": "Thu", "date": "13 Aug", "tab": "Thu 13", "title": "Glencoe → Edinburgh", "miles": "choose on the morning", "route": "Plan A: Glencoe & Loch Lomond · Plan B: St Andrews", "intro": "Two ways to play it — choose on the morning by weather and energy. Both end with the same Edinburgh Old Town evening and the DoubleTree by the airport, where you return the hire car tonight (you're car-free for Day 5).", "plans": {"A": {"label": "Glencoe & Loch Lomond", "blurb": "Stay west — a Glencoe hike, then south past Loch Lomond.", "stops": [{"t": "08:00", "title": "Breakfast at the Kingshouse", "note": "Big Glencoe views. If you saved Glen Etive for this morning, head out right after — but it pushes the day late (see note)."}, {"t": "08:50", "title": "Drive to Three Sisters car park", "note": "~10 mins west on the A82 to the Allt Coire Gabhail car park, mid-glen. Aim to arrive by ~9am while it's quiet."}, {"t": "09:00", "title": "Lost Valley (Coire Gabhail) hike + picnic", "note": "The hidden glen where the MacDonalds hid rustled cattle — a steep, rocky there-and-back of ~2.5 miles with a boulder river-crossing; ~3 hrs. Picnic on the valley floor. Sturdy boots; skip after heavy rain. 📸"}, {"t": "12:10", "title": "Glencoe village", "note": "Wander the village, the Folk Museum and the Loch Leven shore. ~40 mins."}, {"t": "13:00", "title": "Glencoe viewpoint (The Study)", "note": "📸 The classic view down the glen to the Three Sisters. ~20 mins."}, {"t": "13:20", "title": "Drive to Loch Lomond", "note": "~1 hr 10 south on the A82 over wild Rannoch Moor, through Tyndrum and Crianlarich."}, {"t": "14:30", "title": "Inveruglas Visitor Centre", "note": "Loch Lomond viewpoint with the striking 'An Ceann Mòr' pyramid lookout, plus a café. ~25 mins."}, {"t": "15:05", "title": "Firkin Point", "note": "A quiet shingle shore on Loch Lomond — a lovely quick stretch of the legs. ~15 mins."}, {"t": "15:30", "title": "Luss", "note": "Picture-perfect conservation village on the lochside — cottages, a pier and a little beach. ~40 mins."}, {"t": "16:10", "title": "Drive to Edinburgh (Old Town)", "note": "~1 hr 15 east via the A82 and M8."}, {"t": "~17:25", "title": "Edinburgh Old Town · evening", "note": "Park at Castle Terrace Q-Park. ⚠ Ice cream at Mary's Milk Bar FIRST (Grassmarket, closes ~7:30pm), then dinner at Howie's on Victoria Street (2 mins away), then wander Victoria Street, the Royal Mile and the floodlit castle. 📸"}, {"t": "~21:00", "title": "Airport · drop car & check in", "note": "~25 mins west. Return the Hertz car at Edinburgh Airport tonight (check the desk's return hours; after-hours key drop is standard), then a short hop to the DoubleTree. Car-free from here."}]}, "B": {"label": "St Andrews", "blurb": "Head east — the historic town and its huge beach.", "stops": [{"t": "08:00", "title": "Breakfast & check out", "note": "Load the car — a long drive east to the Kingdom of Fife. Glen Etive can still be a quick pre-breakfast spin if you skipped it Wednesday."}, {"t": "08:45", "title": "Drive to St Andrews", "note": "~2 hrs 45 east: A82 to Crianlarich, A85 through Lochearnhead, then A84/M9/M90 past Stirling and over the Forth. Break at Callander or Stirling if you need to."}, {"t": "~11:45", "title": "St Andrews Cathedral & St Rule's Tower", "note": "The ruins of Scotland's once-largest medieval cathedral. Climb St Rule's Tower (160 steps, no lift) for a sweeping panorama over town and sea. ~1.25 hrs. 📸"}, {"t": "13:00", "title": "Lunch in St Andrews", "note": "Plenty of cafés and pubs in the centre — or famous fish and chips from Cromars or the Tailend. ~1 hr."}, {"t": "14:00", "title": "West Sands Beach", "note": "The vast sweep of sand from the opening of Chariots of Fire — a bracing stroll beside the Old Course. ~45 mins. 📸"}, {"t": "14:45", "title": "Drive to Edinburgh (Old Town)", "note": "~1 hr 30 south via the M90 and over the Forth. You'll arrive with the whole evening ahead."}, {"t": "~16:15", "title": "Edinburgh Old Town · evening", "note": "The same evening as Plan A, just earlier and more relaxed: ice cream at Mary's Milk Bar (Grassmarket, closes ~7:30pm), dinner at Howie's on Victoria Street, then the Royal Mile and floodlit castle. 📸"}, {"t": "~20:30", "title": "Airport · drop car & check in", "note": "~25 mins west. Return the Hertz car at Edinburgh Airport tonight (after-hours key drop is standard), then check into the DoubleTree. Car-free from here."}]}}, "tips": ["Plan A reality check: it's a very full day. It assumes Glen Etive was done Wednesday night, and it leaves out the Grey Mare's Tail / Kinlochleven detour (~1.5 hrs) and Polkemmet (~45 mins) — add either back only if you're well ahead. Howie's and Mary's Milk Bar are a 2-minute walk apart; do Mary's first as it closes ~7:30pm. Pre-book Howie's.", "Plan B is the better call if Glencoe is socked in with rain or you fancy a town day over a hike. If the full drive feels like too much, Stirling Castle makes a fine halfway stop."]}, {"label": "Day 5", "dow": "Fri", "date": "14 Aug", "tab": "Fri 14", "title": "Edinburgh → home", "miles": "fly to London 18:20", "route": "Castle · Royal Mile · Edinburgh Larder · Arthur's Seat", "intro": "Car-free: you returned it last night. Check out, leave bags at the DoubleTree's left-luggage, and take the tram or Airlink 100 bus into the city (~30 mins, every ~7–10 mins). ⚠ Head back from the city by ~15:15 to collect bags and clear security for the 18:20 flight.", "stops": [{"t": "07:30", "title": "Breakfast, check out & bag drop", "note": "Leave your bags at the DoubleTree's left-luggage. Tram or Airlink 100 bus into the city — ~30 mins to Princes Street / Waverley (every ~7–10 mins), then a short walk up to the castle."}, {"t": "~08:45", "title": "Dean Village", "note": "(Maybe) The picture-book former milling village on the Water of Leith — ~20 min walk NW of Princes Street, off the Old Town spine. Lovely and photogenic, but best done early or skipped if tight. 📸"}, {"t": "09:30", "title": "Edinburgh Castle", "note": "Pre-book the 09:30 timed entry. Crown Jewels, the Stone of Destiny, the Great Hall, St Margaret's Chapel and the views. ~1.75 hrs. (The 1 o'clock gun is fun, but waiting for it eats your morning.) 📸"}, {"t": "11:20", "title": "Vennel Steps", "note": "A 2-min walk south of the castle — the classic framed view of the castle down the steps. ~10 mins. 📸"}, {"t": "11:30", "title": "Walk down the Royal Mile", "note": "From the Esplanade down through the Old Town — St Giles' Cathedral, the hidden closes and the buskers. ~45 mins."}, {"t": "12:15", "title": "Lunch at the Edinburgh Larder", "note": "15 Blackfriars Street, just off the Mile — seasonal Scottish produce, great for a family. Closes 3pm and books up, so reserve ahead. ~1 hr."}, {"t": "13:30", "title": "Arthur's Seat via Holyrood Park", "note": "The extinct volcano in the middle of the city. A steep ~45–60 min climb from the Palace side; ~2.5 miles return; allow ~1.75 hrs. Sweeping views over Edinburgh and the Firth of Forth. Proper shoes. 📸"}, {"t": "15:15", "title": "Tram/bus back to the airport", "note": "~30 mins on the tram (from Princes Street) or the Airlink 100 bus (from Waverley) — every ~7–10 mins, so no need to cut it fine. No car to return tonight."}, {"t": "~16:15", "title": "Edinburgh Airport (EDI)", "note": "Collect your bags from the DoubleTree's left-luggage, then bag drop and security. Time for a final cup of tea."}, {"t": "18:20", "title": "Fly to London", "note": "Cheerio, Scotland — what a trip."}], "tips": ["Rainy-day swap: Arthur's Seat is the big afternoon item — you can't also fit Holyrood Palace, Parliament and the National Museum before the flight. If the weather's poor, swap the hike for the National Museum of Scotland (free, great for kids), and/or Holyrood Palace and the Scottish Parliament. Either way, leave the city by ~15:15."]}], "essentials": {"numbers": [{"k": "Sconser Lodge Hotel", "v": "01478 650333 — call the morning of Aug 10 with your ETA; dinner by 8pm"}, {"k": "Ferry (CalMac)", "v": "Armadale → Mallaig 13:35, Wed 12 Aug · check-in closes 13:15 · QR ready"}, {"k": "Flight home", "v": "Edinburgh (EDI) → London 18:20, Fri 14 Aug"}], "bookings": [{"k": "Caledonian Sleeper", "v": "Booked · London Euston ~21:15 Aug 9 → Inverness 08:45 Aug 10", "done": true}, {"k": "Hire car (Hertz)", "v": "Booked · collect Inverness Airport Aug 10, drop Edinburgh Airport Aug 13 night", "done": true}, {"k": "Armadale → Mallaig ferry", "v": "Booked · 13:35 Aug 12 · check-in closes 13:15", "done": true}, {"k": "Sconser Lodge", "v": "Booked · nights 1 & 2 · family suite", "done": true}, {"k": "Kingshouse Hotel", "v": "Booked · night 3 · confirm dinner on arrival", "done": true}, {"k": "DoubleTree Edinburgh Airport", "v": "Night 4 — book if not already done", "done": false}, {"k": "Edinburgh Castle", "v": "Sells out weeks ahead — book the 09:30 slot at edinburghcastle.scot", "done": false}, {"k": "Scorrybreac, Portree", "v": "Book well ahead for dinner Aug 11", "done": false}, {"k": "Howie's, Victoria St", "v": "Old Town dinner Aug 13 — book ahead", "done": false}, {"k": "Edinburgh Larder", "v": "Lunch Aug 14 — closes 3pm, books up, reserve", "done": false}, {"k": "Smidge midge repellent", "v": "Essential for Skye in August — buy before you go", "done": false}], "stays": [{"n": "Night 0", "name": "Caledonian Sleeper", "sub": "London Euston → Inverness"}, {"n": "Nights 1 & 2", "name": "Sconser Lodge Hotel", "sub": "Skye · family suite, sea views to Raasay · dinner to 20:00"}, {"n": "Night 3", "name": "Kingshouse Hotel", "sub": "Glencoe · mountain views, fires · Glen Etive 2 mins away"}, {"n": "Night 4", "name": "DoubleTree by Hilton", "sub": "Edinburgh Airport · ~25 mins from the Old Town"}], "daylight": [{"d": "Mon 10", "p": "Inverness", "r": "05:31", "s": "21:13"}, {"d": "Tue 11", "p": "Skye", "r": "05:41", "s": "21:17"}, {"d": "Wed 12", "p": "Skye → Glencoe", "r": "05:42", "s": "21:11"}, {"d": "Thu 13", "p": "Glencoe → Edinburgh", "r": "05:43", "s": "21:02"}, {"d": "Fri 14", "p": "Edinburgh", "r": "05:41", "s": "20:53"}], "tips": [{"k": "Midges", "v": "August midges on Skye are fierce at dawn and dusk — Smidge repellent. Breezy hilltops are fine."}, {"k": "Footwear", "v": "Proper walking shoes for Quiraing, Storr, Fairy Pools and the Lost Valley. Waterproof soles recommended."}, {"k": "Weather", "v": "Highland weather turns fast — carry waterproofs every day, whatever the morning looks like."}, {"k": "Petrol", "v": "Fill up in Inverness and again in Fort William. Remote stations are sparse and dear."}, {"k": "Mobile signal", "v": "Patchy in the Highlands and on Skye — download offline maps each morning."}, {"k": "Cash", "v": "Fairy Pools (~£8) and Storr (~£4) car parks take cash or card. Keep some cash handy."}, {"k": "Driving", "v": "Keep left. Single-track roads need patience — use the passing places, don't park in them."}]}}</script>
+<script>
+(function(){
+  "use strict";
+  var DATA = JSON.parse(document.getElementById('trip').textContent);
+  var planChoice = {}; // dayIndex -> 'A'|'B'
+
+  document.getElementById('meta').innerHTML = DATA.trip.dates + '<br>' + DATA.trip.party;
+  document.getElementById('route').textContent = DATA.trip.route;
+
+  function iconFor(s){
+    var t=(s.title||'').toLowerCase();
+    var has=function(){for(var i=0;i<arguments.length;i++){if(t.indexOf(arguments[i])>-1)return true;}return false;};
+    if(t.indexOf('drive')===0) return '🚗';
+    if(has('ferry','armadale','mallaig','terminal')) return '⛴️';
+    if(has('fly to','airport (edi)')) return '✈️';
+    if(has('tram','bus')) return '🚌';
+    if(has('sleeper','station','steam train','viaduct','jacobite')) return '🚂';
+    if(has('lunch','dinner','milk bar','café cùil','hungry gull','larder','scorrybreac')) return '🍽️';
+    if(has('breakfast','check out','coffee','café','cafe')) return '☕';
+    if(has('hike','trail','quiraing','storr','arthur','lost valley',"seat",'fairy pools','point of sleat')) return '🥾';
+    if(has('beach','sands','an corran')) return '🏖️';
+    if(has('castle','monument','cathedral','tower','palace')) return '🏰';
+    if(has('vennel','viewpoint','three sisters','study','photo','ratagan','carr brae','firkin')) return '📸';
+    if(has('falls','pools','glen','dam','loch','fairy glen','cluanie','etive')) return '🏞️';
+    if(has('village','luss','drumnadrochit','dean village','mallaig')) return '🏘️';
+    if(has('walk','royal mile','river ness','neptune','staircase')) return '🚶';
+    if(has('rewilding','oak path','dundreggan')) return '🌳';
+    if(has('shops','gift')) return '🛍️';
+    if(has('arrive','lodge','kingshouse','doubletree','hotel','sconser','inveruglas')) return '🛏️';
+    return '📍';
+  }
+  function isAlert(s){ return (s.note||'').indexOf('⚠')>-1 || (s.title||'').indexOf('⚠')>-1; }
+  function isOpt(s){ return (s.note||'').indexOf('(Maybe)')===0; }
+
+  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function esc(x){return (x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  function renderStops(stops){
+    var ul=el('ul','tl');
+    stops.forEach(function(s){
+      var li=el('li','stop'+(isAlert(s)?' alert':''));
+      li.appendChild(el('div','node',iconFor(s)));
+      var card=el('div','card'+(isAlert(s)?' alert':'')+(isOpt(s)?' opt':''));
+      card.appendChild(el('span','time',esc(s.t)));
+      var note=s.note||'', tag='';
+      if(isOpt(s)){ tag=' <span class="tag">optional</span>'; note=note.replace('(Maybe)','').trim(); }
+      card.appendChild(el('h3',null,esc(s.title)+tag));
+      card.appendChild(el('p',null,esc(note)));
+      li.appendChild(card); ul.appendChild(li);
+    });
+    return ul;
+  }
+  function renderTips(tips){
+    var wrap=document.createDocumentFragment();
+    if(!tips||!tips.length) return wrap;
+    wrap.appendChild(el('div','tips-h','Good to know'));
+    tips.forEach(function(tx){
+      var d=el('details','tip');
+      var head=tx.split(':')[0];
+      var sum=el('summary'); sum.innerHTML='💡 '+esc(head.length<46?head:'Tip')+'<span class="chev">›</span>';
+      d.appendChild(sum); d.appendChild(el('div','body',esc(tx)));
+      wrap.appendChild(d);
+    });
+    return wrap;
+  }
+
+  function renderDay(i){
+    var d=DATA.days[i], v=document.getElementById('view');
+    v.className='fade'; v.innerHTML='';
+    var head=el('div','dhead');
+    head.appendChild(el('div','kick',esc(d.dow)+' '+esc(d.date)+' · '+esc(d.label)));
+    head.appendChild(el('h2',null,esc(d.title)));
+    head.appendChild(el('div','sub','<b>'+esc(d.miles)+'</b> &nbsp;·&nbsp; '+esc(d.route)));
+    v.appendChild(head);
+    if(d.intro) v.appendChild(el('div','intro',esc(d.intro)));
+
+    if(d.plans){
+      if(!planChoice[i]) planChoice[i]='A';
+      var seg=el('div','seg');
+      ['A','B'].forEach(function(k){
+        var b=el('button',null,'<span style="opacity:.7;font-size:11px">Plan '+k+'</span><br>'+esc(d.plans[k].label));
+        b.setAttribute('aria-pressed', planChoice[i]===k ? 'true':'false');
+        b.onclick=function(){ planChoice[i]=k; renderDay(i); };
+        seg.appendChild(b);
+      });
+      v.appendChild(seg);
+      v.appendChild(el('div','blurb',esc(d.plans[planChoice[i]].blurb)));
+      v.appendChild(renderStops(d.plans[planChoice[i]].stops));
+    } else {
+      v.appendChild(renderStops(d.stops));
+    }
+    v.appendChild(renderTips(d.tips));
+  }
+
+  function panel(){var p=el('div','panel');for(var i=1;i<arguments.length;i++)p.appendChild(arguments[i]);return p;}
+  function renderInfo(){
+    var E=DATA.essentials, v=document.getElementById('view');
+    v.className='fade'; v.innerHTML='';
+    var head=el('div','dhead');
+    head.appendChild(el('div','kick','Essentials'));
+    head.appendChild(el('h2',null,'Trip essentials'));
+    head.appendChild(el('div','sub','Bookings, stays, daylight & tips'));
+    v.appendChild(head);
+
+    // key numbers
+    var s1=el('div','sec'); s1.appendChild(el('h3',null,'📞 Key details'));
+    var p1=el('div','panel');
+    E.numbers.forEach(function(n){var r=el('div','row');r.appendChild(el('div','k',esc(n.k)));r.appendChild(el('div','v',esc(n.v)));p1.appendChild(r);});
+    s1.appendChild(p1); v.appendChild(s1);
+
+    // bookings
+    var s2=el('div','sec'); s2.appendChild(el('h3',null,'✅ Book / confirm'));
+    var p2=el('div','panel');
+    E.bookings.forEach(function(b){
+      var r=el('div','chk'+(b.done?' on':''));
+      r.appendChild(el('div','box',b.done?'✓':''));
+      var c=el('div'); c.appendChild(el('div','k',esc(b.k))); c.appendChild(el('div','v',esc(b.v))); r.appendChild(c);
+      p2.appendChild(r);
+    });
+    s2.appendChild(p2); v.appendChild(s2);
+
+    // stays
+    var s3=el('div','sec'); s3.appendChild(el('h3',null,'🛏️ Where you sleep'));
+    var p3=el('div','panel');
+    E.stays.forEach(function(st){
+      var r=el('div','row');
+      r.appendChild(el('div','k',esc(st.name)+' <span style="color:var(--heather-d);font-weight:600;font-size:11px">'+esc(st.n)+'</span>'));
+      r.appendChild(el('div','v',esc(st.sub))); p3.appendChild(r);
+    });
+    s3.appendChild(p3); v.appendChild(s3);
+
+    // daylight
+    var s4=el('div','sec'); s4.appendChild(el('h3',null,'🌄 Daylight (BST)'));
+    var tb=el('table','day');
+    tb.innerHTML='<tr><th>Day</th><th>Where</th><th>Sunrise</th><th>Sunset</th></tr>';
+    E.daylight.forEach(function(x){
+      var tr=el('tr');
+      tr.innerHTML='<td class="num">'+esc(x.d)+'</td><td>'+esc(x.p)+'</td>'+
+        '<td class="num sun">'+esc(x.r)+'</td><td class="num moon">'+esc(x.s)+'</td>';
+      tb.appendChild(tr);
+    });
+    var p4=el('div','panel'); p4.appendChild(tb); s4.appendChild(p4); v.appendChild(s4);
+    s4.appendChild(el('div','blurb','~15½ hrs of daylight — sunsets run latest out west on Skye.'));
+
+    // tips
+    var s5=el('div','sec'); s5.appendChild(el('h3',null,'🎒 Practical tips'));
+    var p5=el('div','panel');
+    E.tips.forEach(function(t){var r=el('div','row');r.appendChild(el('div','k',esc(t.k)));r.appendChild(el('div','v',esc(t.v)));p5.appendChild(r);});
+    s5.appendChild(p5); v.appendChild(s5);
+  }
+
+  // build day strip
+  var strip=document.getElementById('dayStrip');
+  var tabs=[];
+  function select(idx){
+    tabs.forEach(function(t,n){t.setAttribute('aria-selected', n===idx?'true':'false');});
+    if(idx<DATA.days.length){ renderDay(idx); } else { renderInfo(); }
+    var t=tabs[idx]; if(t&&t.scrollIntoView) t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  }
+  DATA.days.forEach(function(d,i){
+    var b=el('button','pill','<small>'+esc(d.tab.split(' ')[0])+'</small>'+esc(d.tab.split(' ')[1]));
+    b.setAttribute('role','tab'); b.onclick=function(){select(i);};
+    tabs.push(b); strip.appendChild(b);
+  });
+  var info=el('button','pill info','<small>Trip</small>Info');
+  info.setAttribute('role','tab'); info.onclick=function(){select(DATA.days.length);};
+  tabs.push(info); strip.appendChild(info);
+
+  // default to "today" if within trip, else Day 1
+  function startIndex(){
+    try{
+      var now=new Date(), y=now.getFullYear(), m=now.getMonth(), day=now.getDate();
+      if(y===2026 && m===7){ // August
+        if(day>=10 && day<=14) return day-10;
+      }
+    }catch(e){}
+    return 0;
+  }
+  select(startIndex());
+})();
+</script>
+</body>
+</html>
